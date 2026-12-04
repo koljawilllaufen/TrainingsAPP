@@ -10,6 +10,7 @@ import { useMemo } from 'react'
 import { readinessFor } from '../lib/readiness'
 import type { DailyLogState } from '../lib/useDailyLog'
 import { CheckInCard } from './CheckIn'
+import { CaloriesCard } from './CaloriesCard'
 import { GymCard } from './Strength'
 import { TodayHero } from './TodayHero'
 import { TodayTasks } from './TodayTasks'
@@ -96,6 +97,7 @@ export function Today({ data, plan, log, onOpenActivity, onOpenPlan }: { data: D
             </div>
           </Card>
         )}
+        <CaloriesCard activities={data.activities} today={today} />
       </Section>
 
       <Section title="Training">
