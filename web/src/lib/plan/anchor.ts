@@ -8,7 +8,17 @@ import type { Best } from '../records'
 import type { Activity, GarminLactate } from '../types'
 import { addDays } from './dates'
 
-export type AnchorSource = 'brustgurt' | 'garmin' | 'bestzeit'
+/**
+ * DEINE EIGENE SCHWELLE in Sekunden pro km. Sie gilt statt der automatisch gemessenen.
+ * Beispiele: 291 = 4:51/km, 295 = 4:55/km, 300 = 5:00/km, 310 = 5:10/km.
+ * null = die App misst selbst (Brustgurt, Garmin oder Bestzeit).
+ */
+export const MEINE_SCHWELLE: number | null = 300
+
+/** So weit zurück zählen Bestzeiten (Tage). */
+export const BESTZEIT_TAGE = 365
+
+export type AnchorSource = 'brustgurt' | 'garmin' | 'bestzeit' | 'eigene'
 
 export interface Anchor {
   /** Tempo an der Schwelle, s/km. */
@@ -22,6 +32,7 @@ export const SOURCE_TOLERANCE = 0.04
 
 /** „deiner Laktatschwelle (Brustgurt, 3. Okt.)“ */
 export function anchorText(a: Pick<Anchor, 'source' | 'date'>): string {
+  if (a.source === 'eigene') return 'deinem eigenen Wert'
   const d = dateLabel(a.date, { day: 'numeric', month: 'short' })
   if (a.source === 'bestzeit') return `deiner Bestzeit vom ${d}`
   return `deiner Laktatschwelle (${a.source === 'brustgurt' ? 'Brustgurt' : 'Garmin'}, ${d})`
@@ -33,12 +44,13 @@ export function thresholdFromBest(b: Pick<Best, 'time_s' | 'meters'>): number {
 }
 
 export function thresholdAnchor(activities: Activity[] | undefined, records: Best[] | undefined, lactate: GarminLactate[] | undefined, today: string): Anchor | null {
+  if (MEINE_SCHWELLE) return { pace: MEINE_SCHWELLE, source: 'eigene', date: today }
   const found: Anchor[] = []
   const lt = personalLt(activities, today)
   if (lt && lt.n >= 3 && lt.speed && lt.date >= addDays(today, -60)) found.push({ pace: 1000 / lt.speed, source: 'brustgurt', date: lt.date })
   const g = latestGarminLt(lactate, today)
   if (g && !g.stale && g.lt.speed_mps) found.push({ pace: 1000 / g.lt.speed_mps, source: 'garmin', date: g.lt.date })
-  const recent = (records ?? []).filter((b) => b.key !== '1k' && b.date && b.date >= addDays(today, -120) && b.date <= today)
+  const recent = (records ?? []).filter((b) => b.key !== '1k' && b.date && b.date >= addDays(today, -BESTZEIT_TAGE) && b.date <= today)
   const best = recent.map((b) => ({ pace: thresholdFromBest(b), source: 'bestzeit' as const, date: b.date! })).sort((a, b) => a.pace - b.pace)[0]
   if (best) found.push(best)
   if (!found.length) return null
