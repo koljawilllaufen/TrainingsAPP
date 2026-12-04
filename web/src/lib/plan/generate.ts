@@ -123,9 +123,9 @@ export function pacesFor(type: EventType, goalS: number | null): Paces | null {
 }
 
 /** Bis zum Tapering werden die Trainingstempos höchstens so viel schneller als deine heutige Schwelle. */
-export const MAX_GAIN = 0.03
+export const MAX_GAIN = 0.12
 /** Liegt das Ziel höchstens so weit über deiner Form, wird im Wettkampftempo das Zieltempo trainiert. */
-const RACE_REACH = 0.05
+const RACE_REACH = 0.12
 
 /** Tempos zu einer Schwelle: Alle Tempos in `pacesFor()` sind proportional zur Zielzeit. */
 export function pacesFromThreshold(type: EventType, pace: number): Paces | null {
