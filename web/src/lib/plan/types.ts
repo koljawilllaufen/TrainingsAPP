@@ -99,7 +99,7 @@ export interface Fitness {
   longestRunKm: number
   weeklyHours: { swim: number; bike: number; run: number }
   /** Gemessene Schwelle (s/km) als Ausgangspunkt der Tempos; ohne Messwert gelten die Tempos aus der Zielzeit. */
-  threshold?: { pace: number; source: 'brustgurt' | 'garmin' | 'bestzeit'; date: string } | null
+  threshold?: { pace: number; source: 'brustgurt' | 'garmin' | 'bestzeit' | 'eigene'; date: string } | null
   /** Puls an der aeroben Schwelle (Brustgurt) für Puls-Ziele bei lockeren Läufen. */
   aetHr?: number | null
 }
