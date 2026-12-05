@@ -148,24 +148,24 @@ const LEG_EX: StrengthExercise[] = [
     id: 'split',
     name: 'Bulgarische Kniebeuge',
     target: 'Oberschenkel, Gesäß, einbeinige Stabilität',
-    how: ['Hinterer Fuß mit dem Spann auf einer Bank, vorderer Fuß gut einen Schritt davor.', 'Kurzhanteln seitlich halten, Oberkörper leicht nach vorn.', 'Kontrolliert absenken, bis der vordere Oberschenkel etwa waagerecht ist, Knie zeigt über die Fußmitte.', 'Über die ganze Fußsohle hochdrücken.'],
+    how: ['Hinterer Fuß mit dem Spann auf einem Stuhl oder Sofa, vorderer Fuß gut einen Schritt davor.', 'Kurzhanteln seitlich halten, Oberkörper leicht nach vorn.', 'Kontrolliert absenken, bis der vordere Oberschenkel etwa waagerecht ist, Knie zeigt über die Fußmitte.', 'Über die ganze Fußsohle hochdrücken.'],
     why: 'Laufen ist eine Folge einbeiniger Sprünge. Einbeinige Kraft trainiert genau das und deckt Seitenunterschiede auf.',
     easier: 'Ohne Gewicht oder mit beiden Füßen am Boden (Ausfallschritt am Platz).',
     sides: true,
   },
   {
-    id: 'press',
-    name: 'Beinpresse',
+    id: 'gobletSquat',
+    name: 'Kniebeuge mit Kurzhantel (Goblet)',
     target: 'Oberschenkel, Gesäß',
-    how: ['Füße schulterbreit mittig auf die Platte, Rücken und Becken fest am Polster.', 'Langsam beugen, bis die Knie etwa 90 Grad haben. Das Becken darf sich nicht vom Polster lösen.', 'Kräftig wegdrücken, Knie am Ende nicht ganz durchstrecken.'],
-    why: 'Schwere Kraft für die Beine, ohne die Wirbelsäule zu belasten. Deshalb hier statt Kniebeuge mit Langhantel oder Kreuzheben.',
-    easier: 'Goblet-Kniebeuge mit einer Kurzhantel vor der Brust.',
+    how: ['Eine Kurzhantel senkrecht vor der Brust halten, Füße etwas breiter als hüftbreit, Zehen leicht nach außen.', 'Oberkörper aufrecht, 3 s langsam tief runter, Knie zeigen in Richtung Zehen.', 'Über die ganze Fußsohle kräftig hochdrücken.', 'Wird es zu leicht: zwei Kurzhanteln seitlich halten oder unten 2 s pausieren.'],
+    why: 'Kräftigt die Beine wie die Beinpresse, lässt sich zu Hause machen und hält den Rücken aufrecht und entlastet.',
+    easier: 'Ohne Gewicht: 3 s runter, 1 s unten halten.',
   },
   {
     id: 'thrust',
     name: 'Hip Thrust',
     target: 'Gesäß, Beinrückseite',
-    how: ['Oberer Rücken an einer Bank, Langhantel mit Polster über der Hüfte (oder Maschine).', 'Füße hüftbreit, Schienbeine am oberen Punkt senkrecht.', 'Hüfte hochdrücken, bis Oberkörper und Oberschenkel eine Linie bilden. Kinn zur Brust, kein Hohlkreuz.', 'Oben 1 s halten, kontrolliert absenken.'],
+    how: ['Oberer Rücken an der Sofakante, Langhantel mit einem gefalteten Handtuch über der Hüfte.', 'Füße hüftbreit, Schienbeine am oberen Punkt senkrecht.', 'Hüfte hochdrücken, bis Oberkörper und Oberschenkel eine Linie bilden. Kinn zur Brust, kein Hohlkreuz.', 'Oben 1 s halten, kontrolliert absenken.'],
     why: 'Der Gesäßmuskel treibt dich nach vorn und hält das Becken stabil. Hip Thrust trainiert ihn kräftig, ohne den Rücken zu belasten wie Kreuzheben.',
     easier: 'Hüftbrücke am Boden, mit oder ohne Gewicht.',
   },
@@ -173,7 +173,7 @@ const LEG_EX: StrengthExercise[] = [
     id: 'nordic',
     name: 'Nordic Hamstring Curl',
     target: 'Beinrückseite (exzentrisch)',
-    how: ['Kniend auf einer Matte, Fersen unter einer Stange oder von einem Partner fixiert.', 'Körper gerade von Knie bis Kopf, Hände vor der Brust.', 'So langsam wie möglich nach vorn absenken, so lange du es halten kannst.', 'Mit den Händen abfangen und mit Armschwung zurück nach oben.'],
+    how: ['Kniend auf einer Matte, Fersen unter dem Sofa, Bett oder einer schweren Langhantel eingeklemmt.', 'Körper gerade von Knie bis Kopf, Hände vor der Brust.', 'So langsam wie möglich nach vorn absenken, so lange du es halten kannst.', 'Mit den Händen abfangen und mit Armschwung zurück nach oben.'],
     why: 'Die bestbelegte Übung gegen Verletzungen der Beinrückseite: Die Muskeln werden beim Abbremsen kräftiger, genau wie in der Schwungphase beim Laufen.',
     easier: 'Liegender Beinbeuger an der Maschine, 3 s langsam ablassen.',
   },
@@ -181,7 +181,7 @@ const LEG_EX: StrengthExercise[] = [
     id: 'calfStand',
     name: 'Wadenheben stehend',
     target: 'Wade (Gastrocnemius), Achillessehne',
-    how: ['An der Maschine oder mit Kurzhanteln auf einer Stufe, Fersen frei.', 'Gerade Knie, hoch auf die Zehenballen.', '3 s langsam ablassen, bis die Ferse unter der Stufe ist.'],
+    how: ['Mit Kurzhanteln in den Händen auf einer Treppenstufe, Fersen frei.', 'Gerade Knie, hoch auf die Zehenballen.', '3 s langsam ablassen, bis die Ferse unter der Stufe ist.'],
     why: 'Die Wade fängt bei jedem Schritt ein Vielfaches des Körpergewichts ab. Kräftige Waden und Sehnen schützen vor Achillessehnen- und Wadenproblemen.',
     easier: 'Beidbeinig ohne Gewicht.',
   },
@@ -294,10 +294,7 @@ export interface LegSession {
 export function legSession(phase: Phase | null): LegSession {
   const main = (sets: number, reps: string) => `${sets} × ${reps}`
   const nordic = { ex: LEG_EX[3], dose: phase === 'taper' ? '2 × 3' : '3 × 4–6' }
-  const calves = (sets: number, reps: string) => [
-    { ex: LEG_EX[4], dose: main(sets, reps) },
-    { ex: LEG_EX[5], dose: main(sets, reps) },
-  ]
+  const calves = (sets: number, reps: string) => [{ ex: LEG_EX[4], dose: main(sets, reps) }]
   if (phase === 'build' || phase === 'peak') {
     const sets = phase === 'peak' ? 3 : 4
     return {
@@ -407,35 +404,37 @@ export const NO_DEADLIFT =
 // Zwei Varianten A und B im Wechsel: so trifft jede Muskelgruppe bei 2 Einheiten pro Woche etwa 10 Sätze.
 
 const UPPER_EX: Record<string, StrengthExercise> = {
-  dbBench: {
-    id: 'dbBench',
-    name: 'Kurzhantel-Bankdrücken',
+  pushupDb: {
+    id: 'pushupDb',
+    name: 'Liegestütze auf den Kurzhanteln',
     target: 'Brust, vordere Schulter, Trizeps',
-    how: ['Flach auf der Bank, Füße fest am Boden, Schulterblätter nach hinten unten ziehen.', 'Hanteln über der Brust, Ellbogen etwa 45 Grad vom Körper.', 'Kontrolliert absenken, bis die Hanteln neben der Brust sind, dann kräftig hochdrücken.'],
-    why: 'Kurzhanteln lassen jeden Arm für sich arbeiten und schonen die Schultern mehr als die Langhantel.',
-    easier: 'Liegestütz, bei Bedarf mit Händen auf einer Bank.',
+    how: ['Zwei Kurzhanteln schulterbreit auf den Boden, Griffe festhalten. So kommst du tiefer als mit den Händen am Boden.', 'Körper gerade von Kopf bis Ferse, Bauch und Po fest.', 'Langsam absenken, bis die Brust zwischen den Griffen ist, Ellbogen etwa 45 Grad vom Körper.', 'Kräftig hochdrücken. Zu leicht? Rucksack mit Gewicht auf den Rücken.'],
+    why: 'Ersetzt das Bankdrücken ohne Liege. Über den Hanteln bewegst du dich tiefer als am Boden und trainierst die Brust über den vollen Weg.',
+    easier: 'Liegestütz mit den Händen auf einem stabilen Stuhl oder Tisch.',
   },
-  latPull: {
-    id: 'latPull',
-    name: 'Latzug',
-    target: 'Breiter Rückenmuskel, Bizeps',
-    how: ['Oberschenkel unter dem Polster, Griff etwas breiter als schulterbreit.', 'Brust leicht anheben, Stange zur oberen Brust ziehen, Ellbogen nach unten.', 'Langsam zurück, bis die Arme gestreckt sind.'],
-    why: 'Ein kräftiger oberer Rücken hält die Haltung aufrecht, auch wenn du am Ende eines langen Laufs müde wirst.',
-    harder: 'Klimmzüge, bei Bedarf mit Band oder Maschine unterstützt.',
+  bbRow: {
+    id: 'bbRow',
+    name: 'Langhantel-Rudern vorgebeugt',
+    target: 'Breiter Rückenmuskel, mittlerer Rücken, Bizeps',
+    how: ['Stehend, Langhantel schulterbreit im Obergriff, Knie leicht gebeugt.', 'Mit geradem Rücken aus der Hüfte nach vorn beugen, etwa 45 Grad.', 'Stange zum Bauchnabel ziehen, Ellbogen nah am Körper, Schulterblätter zusammen.', 'Langsam ablassen. Rücken bleibt die ganze Zeit gerade.'],
+    why: 'Ersetzt Latzug und Kabelrudern: kräftiges Ziehen für den ganzen Rücken mit der Langhantel.',
+    easier: 'Rudern unter einem stabilen Tisch: rücklings darunter, Tischkante greifen, Brust hochziehen.',
   },
   ohp: {
     id: 'ohp',
     name: 'Schulterdrücken sitzend',
     target: 'Schultern, Trizeps',
-    how: ['Auf der Bank mit Rückenlehne, Rücken fest angelehnt.', 'Kurzhanteln auf Schulterhöhe, Handflächen nach vorn.', 'Über den Kopf drücken, ohne ins Hohlkreuz zu gehen, langsam zurück.'],
+    how: ['Auf einem Stuhl mit Lehne, Rücken fest angelehnt.', 'Kurzhanteln auf Schulterhöhe, Handflächen nach vorn.', 'Über den Kopf drücken, ohne ins Hohlkreuz zu gehen, langsam zurück.'],
     why: 'Sitzend mit Lehne trainierst du die Schultern kräftig, ohne den unteren Rücken zu belasten.',
+    easier: 'Pike-Liegestütz: Po hoch, Kopf Richtung Boden absenken.',
   },
-  cableRow: {
-    id: 'cableRow',
-    name: 'Rudern am Kabelzug sitzend',
+  dbRow: {
+    id: 'dbRow',
+    name: 'Kurzhantel-Rudern beidarmig',
     target: 'Mittlerer Rücken, hintere Schulter',
-    how: ['Aufrecht sitzen, Füße an der Platte, Knie leicht gebeugt.', 'Griff zum Bauch ziehen, Schulterblätter zusammen.', 'Kurz halten, langsam zurück, Oberkörper bleibt ruhig.'],
-    why: 'Gleicht das Drücken aus und stärkt die Muskeln, die beim Laufen die Schultern hinten halten. Der Rücken bleibt gestützt und ruhig.',
+    how: ['Stehend, in jeder Hand eine Kurzhantel, Knie leicht gebeugt.', 'Mit geradem Rücken aus der Hüfte nach vorn beugen, Hanteln hängen unter den Schultern.', 'Beide Hanteln zur Hüfte ziehen, Schulterblätter zusammen, kurz halten.', 'Langsam ablassen.'],
+    why: 'Ersetzt das Kabelrudern: Gleicht das Drücken aus und stärkt die Muskeln, die beim Laufen die Schultern hinten halten.',
+    easier: 'Brust auf die Stuhllehne gestützt rudern, das entlastet den Rücken.',
   },
   lateral: {
     id: 'lateral',
@@ -451,50 +450,53 @@ const UPPER_EX: Record<string, StrengthExercise> = {
     how: ['Stehend, Kurzhanteln mit Handflächen nach vorn.', 'Ellbogen bleiben am Körper, Hanteln hochbeugen.', '2 s langsam ablassen.'],
     why: 'Gezieltes Armtraining für den Muskelaufbau. Die Arme bekommen bei den Zugübungen schon etwas ab, das hier ergänzt es.',
   },
-  pushdown: {
-    id: 'pushdown',
-    name: 'Trizepsdrücken am Kabel',
+  ohTriceps: {
+    id: 'ohTriceps',
+    name: 'Trizepsdrücken über Kopf',
     target: 'Trizeps',
-    how: ['Vor dem Kabelzug, Seil oder Stange auf Brusthöhe.', 'Ellbogen am Körper, Unterarme nach unten strecken.', 'Langsam zurück bis etwa 90 Grad.'],
-    why: 'Der Trizeps macht den größten Teil des Oberarms aus. Isoliert am Kabel geht das gelenkschonend.',
+    how: ['Sitzend auf dem Stuhl, eine Kurzhantel mit beiden Händen über dem Kopf.', 'Ellbogen zeigen nach vorn oben und bleiben eng am Kopf.', 'Hantel langsam hinter den Kopf absenken, dann wieder strecken.'],
+    why: 'Ersetzt das Trizepsdrücken am Kabel. Über Kopf wird der lange Teil des Trizeps besonders gedehnt und gekräftigt.',
+    easier: 'Enge Liegestütz: Hände dicht beieinander, Ellbogen am Körper.',
   },
-  incline: {
-    id: 'incline',
-    name: 'Schrägbankdrücken mit Kurzhanteln',
-    target: 'Obere Brust, Schulter',
-    how: ['Bank auf etwa 30 Grad, Schulterblätter nach hinten unten.', 'Hanteln über der oberen Brust.', 'Kontrolliert absenken und hochdrücken.'],
-    why: 'Ergänzt das flache Drücken aus Variante A und trifft die obere Brust stärker.',
+  pushupDecline: {
+    id: 'pushupDecline',
+    name: 'Liegestütze mit Füßen auf dem Stuhl',
+    target: 'Obere Brust, Schultern, Trizeps',
+    how: ['Füße auf die Sitzfläche eines Stuhls, Hände etwas breiter als schulterbreit am Boden (oder auf den Kurzhanteln).', 'Körper gerade, Bauch fest, kein Durchhängen.', 'Langsam absenken, bis die Nase fast den Boden berührt, kräftig hochdrücken.', 'Zu leicht? Rucksack mit Gewicht auf den Rücken.'],
+    why: 'Ersetzt das Schrägbankdrücken: Mit erhöhten Füßen arbeitet vor allem die obere Brust.',
+    easier: 'Normale Liegestütze.',
   },
-  pullup: {
-    id: 'pullup',
-    name: 'Klimmzug (unterstützt)',
-    target: 'Rücken, Bizeps',
-    how: ['An der Klimmzug-Maschine oder mit Band, Griff schulterbreit.', 'Brust zur Stange ziehen, Schultern weg von den Ohren.', 'Langsam ablassen, bis die Arme fast gestreckt sind.'],
-    why: 'Zieht mit dem eigenen Körpergewicht und trainiert den Rumpf mit. Mit Unterstützung lässt sich die Last genau einstellen.',
-    easier: 'Latzug.',
+  bbRowUnder: {
+    id: 'bbRowUnder',
+    name: 'Langhantel-Rudern im Untergriff',
+    target: 'Breiter Rückenmuskel, Bizeps',
+    how: ['Stehend, Langhantel schulterbreit im Untergriff (Handflächen zeigen nach vorn), Knie leicht gebeugt.', 'Mit geradem Rücken aus der Hüfte nach vorn beugen, etwa 45 Grad.', 'Stange zum unteren Bauch ziehen, Ellbogen dicht am Körper nach hinten.', 'Langsam ablassen, Rücken bleibt gerade.'],
+    why: 'Ersetzt den Klimmzug: Im Untergriff arbeiten der breite Rückenmuskel und der Bizeps ähnlich wie beim Klimmzug.',
+    easier: 'Rudern unter einem stabilen Tisch.',
   },
   oneArmRow: {
     id: 'oneArmRow',
     name: 'Einarmiges Kurzhantelrudern',
     target: 'Rücken, hintere Schulter',
-    how: ['Eine Hand und ein Knie auf der Bank, Rücken gerade und abgestützt.', 'Hantel Richtung Hüfte ziehen, Ellbogen nah am Körper.', 'Langsam ablassen, Oberkörper dreht nicht mit.'],
+    how: ['Eine Hand auf der Sitzfläche eines Stuhls, Rücken gerade und abgestützt.', 'Hantel Richtung Hüfte ziehen, Ellbogen nah am Körper.', 'Langsam ablassen, Oberkörper dreht nicht mit.'],
     why: 'Durch das Abstützen bleibt die Wirbelsäule entlastet, anders als beim vorgebeugten Rudern mit der Langhantel.',
     sides: true,
   },
-  facePull: {
-    id: 'facePull',
-    name: 'Face Pulls',
-    target: 'Hintere Schulter, Rotatorenmanschette',
-    how: ['Seil am Kabelzug auf Augenhöhe.', 'Zum Gesicht ziehen, Hände dabei nach außen, Ellbogen hoch.', 'Kurz halten, langsam zurück.'],
-    why: 'Kräftigt die kleinen Schultermuskeln und gleicht viel Drücken aus. Gut für Haltung und gesunde Schultern.',
+  reverseFly: {
+    id: 'reverseFly',
+    name: 'Reverse Flys vorgebeugt',
+    target: 'Hintere Schulter, oberer Rücken',
+    how: ['Auf der Stuhlkante sitzen, Oberkörper weit nach vorn über die Knie beugen.', 'Leichte Kurzhanteln hängen unter den Beinen, Ellbogen leicht gebeugt.', 'Arme seitlich bis Schulterhöhe heben, Schulterblätter zusammen.', 'Kurz halten, langsam ablassen.'],
+    why: 'Ersetzt Face Pulls: kräftigt die hintere Schulter und hält die Schultern beim Laufen aufrecht.',
+    easier: 'Bäuchlings auf dem Boden die Arme als „Y“, „T“ und „W“ anheben.',
   },
-  dips: {
-    id: 'dips',
-    name: 'Dips an der Maschine',
-    target: 'Trizeps, Brust',
-    how: ['An der Dip-Maschine oder unterstützt am Barren.', 'Oberkörper leicht nach vorn, Ellbogen nach hinten beugen.', 'Bis etwa 90 Grad absenken, kräftig hochdrücken.'],
-    why: 'Viel Muskelarbeit für Trizeps und Brust mit einstellbarer Last.',
-    easier: 'Enge Liegestütz.',
+  chairDips: {
+    id: 'chairDips',
+    name: 'Stuhl-Dips',
+    target: 'Trizeps, Brust, vordere Schulter',
+    how: ['Mit dem Rücken vor einen stabilen Stuhl (an die Wand gestellt), Hände hinter dir auf die Sitzkante, Finger zeigen nach vorn.', 'Po vor die Sitzfläche, Beine gebeugt, Füße am Boden.', 'Ellbogen nach hinten beugen und den Po langsam Richtung Boden absenken, bis die Oberarme waagerecht sind.', 'Aus den Armen wieder hochdrücken. Schwerer: Beine gestreckt oder eine Kurzhantel auf den Schoß.'],
+    why: 'Ersetzt die Dips an der Maschine und trainiert vor allem den Trizeps.',
+    easier: 'Beine stärker beugen, Füße näher am Stuhl.',
   },
   hammer: {
     id: 'hammer',
@@ -503,12 +505,13 @@ const UPPER_EX: Record<string, StrengthExercise> = {
     how: ['Kurzhanteln mit Handflächen zueinander.', 'Ellbogen am Körper, hochbeugen.', '2 s langsam ablassen.'],
     why: 'Trifft neben dem Bizeps auch den Oberarmmuskel darunter und den Unterarm.',
   },
-  pallof: {
-    id: 'pallof',
-    name: 'Pallof Press',
-    target: 'Rumpf gegen Drehung',
-    how: ['Seitlich zum Kabelzug, Griff mit beiden Händen vor der Brust.', 'Arme gerade nach vorn strecken, der Zug will dich verdrehen.', '2 s halten, ohne nachzugeben, zurück zur Brust.'],
-    why: 'Beim Laufen dreht sich der Körper bei jedem Schritt. Diese Übung trainiert, dagegenzuhalten, und schont dabei die Wirbelsäule.',
+  suitcase: {
+    id: 'suitcase',
+    name: 'Koffer-Tragen',
+    target: 'Rumpf seitlich, Griffkraft',
+    how: ['Eine schwere Kurzhantel nur in einer Hand, wie einen Koffer.', 'Aufrecht und langsam gehen, Schultern bleiben waagerecht, nicht zur Seite kippen.', 'Strecke gehen, Hand wechseln.'],
+    why: 'Ersetzt den Pallof Press: Der Rumpf muss verhindern, dass du zur Seite kippst. Genau diese Stabilität brauchst du bei jedem Laufschritt.',
+    easier: 'Seitstütz auf dem Unterarm.',
     sides: true,
   },
 }
@@ -532,22 +535,22 @@ export function upperSession(variant: UpperVariant, phase: Phase | null): UpperS
   const steps: Prescribed[] =
     variant === 'A'
       ? [
-          { ex: ex.dbBench, dose: big },
-          { ex: ex.latPull, dose: big },
+          { ex: ex.pushupDb, dose: big },
+          { ex: ex.bbRow, dose: big },
           { ex: ex.ohp, dose: mid },
-          { ex: ex.cableRow, dose: mid },
+          { ex: ex.dbRow, dose: mid },
           { ex: ex.lateral, dose: small },
           { ex: ex.curl, dose: mid },
-          { ex: ex.pushdown, dose: mid },
+          { ex: ex.ohTriceps, dose: mid },
         ]
       : [
-          { ex: ex.incline, dose: big },
-          { ex: ex.pullup, dose: big },
+          { ex: ex.pushupDecline, dose: big },
+          { ex: ex.bbRowUnder, dose: big },
           { ex: ex.oneArmRow, dose: `${mid} je Seite` },
-          { ex: ex.facePull, dose: small },
-          { ex: ex.dips, dose: mid },
+          { ex: ex.reverseFly, dose: small },
+          { ex: ex.chairDips, dose: mid },
           { ex: ex.hammer, dose: mid },
-          { ex: ex.pallof, dose: `${taper ? 2 : 3} × 10 je Seite` },
+          { ex: ex.suitcase, dose: `${taper ? 2 : 3} × 30–40 m je Seite` },
         ]
   return {
     title: `Oberkörper ${variant}`,
@@ -559,7 +562,7 @@ export function upperSession(variant: UpperVariant, phase: Phase | null): UpperS
   }
 }
 
-export const UPPER_WARMUP = '5 min Rudergerät locker, 10 Armkreisen vor und zurück, dann 1–2 leichte Sätze der ersten Übung.'
+export const UPPER_WARMUP = '3 min Hampelmänner oder Seilspringen, 10 Armkreisen vor und zurück, dann 1–2 leichte Sätze der ersten Übung.'
 
 /** Was Studien zu Oberkörpertraining für Läufer und Muskelaufbau zeigen. */
 export const UPPER_EVIDENCE: { title: string; text: string; source: string }[] = [
@@ -609,8 +612,22 @@ export function mergeFocus(current: GymFocus | undefined, add: 'legs' | 'upper')
 }
 
 /** Name einer Gym-Übung für den Verlauf. */
+/** Namen früherer Übungen, damit alte Einträge im Verlauf lesbar bleiben. */
+const OLD_NAMES: Record<string, string> = {
+  press: 'Beinpresse',
+  dbBench: 'Kurzhantel-Bankdrücken',
+  latPull: 'Latzug',
+  cableRow: 'Rudern am Kabelzug sitzend',
+  pushdown: 'Trizepsdrücken am Kabel',
+  incline: 'Schrägbankdrücken mit Kurzhanteln',
+  pullup: 'Klimmzug (unterstützt)',
+  facePull: 'Face Pulls',
+  dips: 'Dips an der Maschine',
+  pallof: 'Pallof Press',
+}
+
 export function exerciseName(id: string): string {
-  return [...LEG_EX, ...Object.values(UPPER_EX)].find((e) => e.id === id)?.name ?? id
+  return [...LEG_EX, ...Object.values(UPPER_EX)].find((e) => e.id === id)?.name ?? OLD_NAMES[id] ?? id
 }
 
 export type StrengthAdvice =
