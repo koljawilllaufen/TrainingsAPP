@@ -223,7 +223,8 @@ export function insertRace(host: PlanWorkout[], e: RaceEvent, warnings: string[]
  * Plan für alle kommenden Rennen zusammen, ab morgen. Ohne zweites Rennen identisch mit `generatePlan`.
  * Einheiten gehören zum Rennen, dessen Planabschnitt sie bilden; ein eingebautes Rennen selbst gehört zu sich.
  */
-export function generateAll(events: RaceEvent[], fitness: Fitness, today: string, newId: () => string): PlanWorkout[] {
+/** `starts`: ursprünglicher Planstart je Rennen, damit die Phasen beim Neurechnen bleiben. */
+export function generateAll(events: RaceEvent[], fitness: Fitness, today: string, newId: () => string, starts?: Map<string, string>): PlanWorkout[] {
   const arr = arrange(events, today)
   const upcoming = events.filter((e) => arr.roles.has(e.id)).sort((a, b) => a.date.localeCompare(b.date))
   const plans = new Map<string, PlanWorkout[]>()
@@ -233,7 +234,7 @@ export function generateAll(events: RaceEvent[], fitness: Fitness, today: string
     if (role.kind === 'inside') continue
     const prev = role.kind === 'own' && role.after ? events.find((x) => x.id === role.after) : undefined
     const fit = prev && plans.has(prev.id) ? fitnessFromPlan(plans.get(prev.id)!, prev.date, fitness) : fitness
-    plans.set(e.id, generatePlan(e, fit, addDays(role.from, -1), newId))
+    plans.set(e.id, generatePlan(e, fit, addDays(role.from, -1), newId, starts?.get(e.id)))
   }
   // Nebenrennen einbauen, wichtigere zuerst (sie bekommen ihre Entlastung vollständig).
   const inside = upcoming.filter((e) => arr.roles.get(e.id)!.kind === 'inside').sort((a, b) => arr.roles.get(a.id)!.rank - arr.roles.get(b.id)!.rank)
