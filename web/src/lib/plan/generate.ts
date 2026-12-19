@@ -68,8 +68,8 @@ export function deloadWeeks(phases: Phase[]): boolean[] {
   })
 }
 
-/** Wochenumfang je Woche (km oder Stunden). */
-export function volumesFor(phases: Phase[], start: number, peak: number): number[] {
+/** Wochenumfang je Woche (km oder Stunden). Ab Woche `from` wird gesteigert, davor zählt nur die Phasenfolge (Entlastungswochen). */
+export function volumesFor(phases: Phase[], start: number, peak: number, from = 0): number[] {
   const out: number[] = []
   let v = start
   let lastFull = start
@@ -78,7 +78,10 @@ export function volumesFor(phases: Phase[], start: number, peak: number): number
   const deload = deloadWeeks(phases)
   let ti = 0
   phases.forEach((p, i) => {
-    if (p === 'taper') {
+    if (i < from) {
+      out.push(start)
+      if (p === 'taper') ti++
+    } else if (p === 'taper') {
       out.push(lastFull * taperF[ti++])
     } else if (deload[i]) {
       out.push(lastFull * 0.75) // Entlastungswoche
@@ -205,8 +208,9 @@ type RunRole = 'Q1' | 'Q2' | 'E' | 'R' | 'L'
 const RUN_TEMPLATES: Record<number, Partial<Record<number, RunRole>>> = {
   3: { 1: 'Q1', 3: 'E', 6: 'L' },
   4: { 1: 'Q1', 2: 'E', 4: 'Q2', 6: 'L' },
-  5: { 0: 'E', 1: 'Q1', 3: 'Q2', 4: 'E', 6: 'L' },
-  6: { 0: 'E', 1: 'Q1', 2: 'E', 3: 'Q2', 5: 'E', 6: 'L' },
+  // Am Tag nach dem langen Lauf (Index 0) ein kurzer Regenerationslauf.
+  5: { 0: 'R', 1: 'Q1', 3: 'Q2', 4: 'E', 6: 'L' },
+  6: { 0: 'R', 1: 'Q1', 2: 'E', 3: 'Q2', 5: 'E', 6: 'L' },
   7: { 0: 'R', 1: 'Q1', 2: 'E', 3: 'Q2', 4: 'E', 5: 'E', 6: 'L' },
 }
 
@@ -626,24 +630,27 @@ const hasPace = (steps: Step[] | undefined): boolean => !!steps?.some((s) => (s.
  * Erstellt alle Einheiten ab morgen bis zum Renntag.
  * `today` als YYYY-MM-DD, `newId` liefert eindeutige IDs.
  */
-export function generatePlan(event: RaceEvent, fitness: Fitness, today: string, newId: () => string): PlanWorkout[] {
+export function generatePlan(event: RaceEvent, fitness: Fitness, today: string, newId: () => string, planStart?: string): PlanWorkout[] {
   const start = addDays(today, 1)
   if (event.date < start) return []
-  const firstMonday = mondayOf(start)
+  // Phasen ab dem ursprünglichen Planstart: Neu rechnen verschiebt Basis, Aufbau und Entlastungswochen nicht.
+  const firstMonday = mondayOf(planStart && planStart < start ? planStart : start)
+  const nowWeek = Math.max(0, daysBetween(firstMonday, mondayOf(start)) / 7)
   const raceMonday = mondayOf(event.date)
   const weeks = daysBetween(firstMonday, raceMonday) / 7 + 1
   const tri = isTri(event.type)
   const spec = tri ? TRI[event.type as TriEventType] : RUN[event.type as RunEventType]
   const phases = phasesFor(weeks, spec.taper)
   const anchor = tri ? null : fitness.threshold
-  const pacesAt = paceSchedule(event.type, event.goal_time_s, anchor?.pace, phases.filter((p) => p !== 'taper').length)
+  const schedule = paceSchedule(event.type, event.goal_time_s, anchor?.pace, phases.slice(nowWeek).filter((p) => p !== 'taper').length)
+  const pacesAt = (w: number) => schedule(Math.max(0, w - nowWeek))
   const dpw = Math.min(7, Math.max(3, event.days_per_week))
 
   let volumes: number[]
   if (tri) {
     const s = spec as TriSpec
     const current = fitness.weeklyHours.swim + fitness.weeklyHours.bike + fitness.weeklyHours.run
-    volumes = volumesFor(phases, Math.min(s.peakH * 0.75, Math.max(s.minH, current)), s.peakH)
+    volumes = volumesFor(phases, Math.min(s.peakH * 0.75, Math.max(s.minH, current)), s.peakH, nowWeek)
   } else {
     const s = spec as RunSpec
     // Kein Sprung zum Start: höchstens 15 % über deinem Schnitt der letzten 6 Wochen, auch wenn die
@@ -651,8 +658,8 @@ export function generatePlan(event: RaceEvent, fitness: Fitness, today: string, 
     const current = fitness.weeklyRunKm
     const from = current > 0 ? Math.max(current, Math.min(s.minKm, current * 1.15)) : s.minKm
     // Spitzenumfang nach Zeit begrenzen: Wer langsamer läuft, braucht für dieselben km mehr Stunden.
-    const peak = peakKm(event.type as RunEventType, pacesAt(0))
-    volumes = volumesFor(phases, Math.min(peak * 0.75, from), peak)
+    const peak = peakKm(event.type as RunEventType, pacesAt(nowWeek))
+    volumes = volumesFor(phases, Math.min(peak * 0.75, from), peak, nowWeek)
   }
   // Langer Lauf höchstens 10 % länger als dein bisher längster der letzten 30 Tage bzw. des Plans
   // (Frandsen et al. 2025, BJSM: Verletzungsrisiko steigt bei Einzelläufen deutlich darüber).
@@ -675,6 +682,7 @@ export function generatePlan(event: RaceEvent, fitness: Fitness, today: string, 
     const phase = phases[w]
     pw = w > 0 && phases[w - 1] === phase ? pw + 1 : 0
     const monday = addDays(firstMonday, w * 7)
+    if (w < nowWeek) continue
 
     if (w === weeks - 1) {
       for (const [offset, d] of raceWeek(event, pacesAt(w))) push(addDays(event.date, offset), w + 1, phase, d, true)
