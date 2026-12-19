@@ -4,6 +4,8 @@ import { anchorText, type Anchor } from '../lib/plan/anchor'
 import { fitnessFrom } from '../lib/plan/fitness'
 import type { PlanState } from '../lib/plan/usePlan'
 import { toast } from '../lib/toast'
+import { setState, useAppState } from '../lib/appState'
+import { RETUNE_STEP, suggestThreshold } from '../lib/plan/retune'
 import { fitnessSeries, formZone } from '../lib/fitness'
 import { dateLabel } from '../lib/format'
 import { addDays, daysBetween } from '../lib/plan/dates'
@@ -31,7 +33,7 @@ export function RaceCheck({ event, workouts, activities, records, predictions, l
   const v = p && event.goal_time_s ? verdict(event.goal_time_s, p.time_s, weeksLeft) : null
   const form = event.date <= addDays(today, 182) ? fitnessSeries(activities, workouts, event.date, event.date, today).at(-1) : undefined
   const anchor = isTri(event.type) ? null : fitnessFrom(activities, today, records, lactate).threshold
-  const tempo = !isTri(event.type) && (anchor || event.goal_time_s) ? <TempoSource event={event} workouts={workouts} anchor={anchor ?? null} plan={plan} today={today} /> : null
+  const tempo = !isTri(event.type) && (anchor || event.goal_time_s) ? <TempoSource event={event} workouts={workouts} activities={activities} anchor={anchor ?? null} plan={plan} today={today} /> : null
   if (!p && !form && !tempo) return null
 
   return (
@@ -119,44 +121,121 @@ function GapBar({ goal, pred }: { goal: number; pred: number }) {
 }
 
 /** Woher die Tempos kommen; weicht die gemessene Schwelle deutlich vom Plan ab, gibt es „Tempos anpassen“. */
-function TempoSource({ event, workouts, anchor, plan, today }: { event: RaceEvent; workouts: PlanWorkout[]; anchor: Anchor | null; plan?: PlanState; today: string }) {
+function TempoSource({ event, workouts, activities, anchor, plan, today }: { event: RaceEvent; workouts: PlanWorkout[]; activities: Activity[]; anchor: Anchor | null; plan?: PlanState; today: string }) {
   const [busy, setBusy] = useState(false)
-  const inPlan = planThreshold(workouts.filter((w) => w.event_id === event.id), event.type, today)
+  // Abonnieren, damit Plus/Minus und Vorschläge sofort sichtbar sind.
+  const stored = useAppState<number | null>('plan.threshold', null)
+  const dismissed = useAppState<string | null>('plan.threshold.dismissed', null)
+  const repaired = useAppState<string | null>('plan.repaired', null)
+  const mine = workouts.filter((w) => w.event_id === event.id)
+  const inPlan = planThreshold(mine, event.type, today)
   if (!anchor) return <p className="text-xs text-ink-2">Tempos aus deiner Zielzeit. Mit Brustgurt-Läufen, Garmins Laktatschwelle oder einer aktuellen Bestzeit richten sie sich nach deiner Form.</p>
-  const off = inPlan ? (inPlan - anchor.pace) / anchor.pace : 0
+  const own = anchor.source === 'eigene'
+  const pace = own ? (stored ?? anchor.pace) : anchor.pace
+  const off = inPlan ? (inPlan - pace) / pace : 0
+  const suggestion = own && plan && (!dismissed || dismissed < addDays(today, -7)) ? suggestThreshold(mine, activities, pace, today) : null
+
+  const run = async (what: () => Promise<string>) => {
+    if (busy) return
+    setBusy(true)
+    try {
+      toast(await what())
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const setThreshold = (next: number) =>
+    run(async () => {
+      await setState('plan.threshold', next)
+      const n = plan ? await plan.retune(next) : 0
+      return n ? `Schwelle ${fmtPace(next)}/km. ${n} Einheiten haben neue Tempos, der Rest des Plans bleibt.` : `Schwelle ${fmtPace(next)}/km gespeichert.`
+    })
+
   return (
     <>
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium">Deine Schwelle</span>
-        <span className="text-[17px] font-semibold">{fmtPace(anchor.pace)}/km</span>
+        <div className="flex items-center gap-2">
+          {own && plan && (
+            <button aria-label="Schwelle 5 s langsamer" disabled={busy} onClick={() => setThreshold(pace + RETUNE_STEP)} className="min-h-11 min-w-11 rounded-xl bg-surface-2 text-lg font-semibold disabled:opacity-60">
+              −
+            </button>
+          )}
+          <span className="text-[17px] font-semibold tabular-nums">{fmtPace(pace)}/km</span>
+          {own && plan && (
+            <button aria-label="Schwelle 5 s schneller" disabled={busy} onClick={() => setThreshold(pace - RETUNE_STEP)} className="min-h-11 min-w-11 rounded-xl bg-surface-2 text-lg font-semibold disabled:opacity-60">
+              +
+            </button>
+          )}
+        </div>
       </div>
-      <p className="mt-0.5 text-xs text-ink-2">Tempos aus {anchorText(anchor)}.</p>
-      {Math.abs(off) > RETUNE_AT && inPlan && (
+      <p className="mt-0.5 text-xs text-ink-2">
+        {own ? 'Dein eigener Wert. Plus = schneller, Minus = langsamer, je 5 s/km. Es ändern sich nur die Tempos, Phasen und Kilometer bleiben.' : `Tempos aus ${anchorText(anchor)}.`}
+      </p>
+
+      {suggestion && (
+        <div className="mt-3 rounded-xl bg-surface-2 p-3">
+          <p className="text-sm">
+            <StatusLabel status={suggestion.direction === 'faster' ? 'good' : 'warning'}>
+              Vorschlag: Schwelle auf {fmtPace(suggestion.pace)}/km ({suggestion.direction === 'faster' ? 'schneller' : 'langsamer'})
+            </StatusLabel>
+          </p>
+          <ul className="mt-1 space-y-0.5 text-xs text-ink-2">
+            {suggestion.reasons.slice(0, 4).map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+          <div className="mt-2 flex gap-2">
+            <button disabled={busy} onClick={() => setThreshold(suggestion.pace)} className="min-h-11 flex-1 rounded-xl btn-primary text-[15px] font-semibold disabled:opacity-60">
+              Übernehmen
+            </button>
+            <button disabled={busy} onClick={() => void setState('plan.threshold.dismissed', today)} className="min-h-11 flex-1 rounded-xl bg-surface text-[15px] font-medium disabled:opacity-60">
+              Nicht jetzt
+            </button>
+          </div>
+        </div>
+      )}
+
+      {plan && !repaired && (
+        <div className="mt-3">
+          <p className="text-xs text-ink-2">Einmalig: Phasen ab deinem ursprünglichen Planstart ordnen, Regenerationsläufe nach dem langen Lauf einbauen und die Tempos auf deine Schwelle setzen. Erledigtes bleibt.</p>
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                await plan.replan()
+                await setState('plan.repaired', today)
+                return 'Plan neu geordnet. Ab morgen gelten die neuen Phasen und Tempos.'
+              })
+            }
+            className="mt-2 min-h-11 w-full rounded-xl btn-primary text-[15px] font-semibold disabled:opacity-60"
+          >
+            {busy ? 'Wird angepasst …' : 'Plan einmal neu ordnen'}
+          </button>
+        </div>
+      )}
+
+      {plan && repaired && Math.abs(off) > RETUNE_AT && inPlan && (
         <>
           <p className="mt-2 text-sm">
             <StatusLabel status="warning">
               Der Plan rechnet mit {fmtPace(inPlan)}/km, {off > 0 ? 'langsamer' : 'schneller'} als deine Schwelle.
             </StatusLabel>
           </p>
-          {plan && (
-            <button
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true)
-                try {
-                  await plan.replan()
-                  toast('Tempos angepasst. Der Plan ist ab morgen neu berechnet.')
-                } catch (e) {
-                  toast((e as Error).message, 'error')
-                } finally {
-                  setBusy(false)
-                }
-              }}
-              className="mt-2 min-h-11 w-full rounded-xl btn-primary text-[15px] font-semibold disabled:opacity-60"
-            >
-              {busy ? 'Wird angepasst …' : 'Tempos anpassen'}
-            </button>
-          )}
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                const n = await plan.retune(pace)
+                return `${n} Einheiten haben neue Tempos. Phasen und Kilometer bleiben.`
+              })
+            }
+            className="mt-2 min-h-11 w-full rounded-xl btn-primary text-[15px] font-semibold disabled:opacity-60"
+          >
+            {busy ? 'Wird angepasst …' : 'Tempos anpassen'}
+          </button>
         </>
       )}
     </>
