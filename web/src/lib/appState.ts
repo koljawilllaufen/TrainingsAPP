@@ -20,6 +20,9 @@ export const SHARED_KEYS = [
   'strength.skip',
   'plan.maintained',
   'watch.easy_target',
+  'plan.threshold',
+  'plan.threshold.dismissed',
+  'plan.repaired',
 ] as const
 export type SharedKey = (typeof SHARED_KEYS)[number]
 
