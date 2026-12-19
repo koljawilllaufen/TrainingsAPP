@@ -11,6 +11,7 @@ import { toast } from '../toast'
 import { addDays, localToday } from './dates'
 import { fitnessFrom } from './fitness'
 import { generateAll } from './multi'
+import { planStarts, retunePaces } from './retune'
 import { deload, longRunGuard, overloadCheck } from './overload'
 import { swapWorkouts } from './swap'
 import { addToList, appState, getState, setState } from '../appState'
@@ -32,8 +33,10 @@ export interface PlanState {
   swap(w: PlanWorkout, date: string): Promise<string>
   /** Speichert beliebige geänderte Einheiten (z.B. Anpassung an die Readiness). */
   applyChanges(changed: PlanWorkout[]): Promise<void>
-  /** Plant alle kommenden Rennen ab morgen neu, z.B. damit die Tempos zur gemessenen Schwelle passen. */
+  /** Plant alle kommenden Rennen ab morgen neu (Phasen bleiben ab dem ursprünglichen Planstart). */
   replan(): Promise<void>
+  /** Neue Schwelle: rechnet nur die Tempos künftiger Einheiten um, alles andere bleibt. Liefert die Zahl geänderter Einheiten. */
+  retune(threshold: number): Promise<number>
   /** Einschätzung nach der Einheit; liefert den Hinweistext. */
   rate(w: PlanWorkout, feedback: Feedback | null): Promise<string>
 }
@@ -99,7 +102,7 @@ export function usePlan(
       const done = autoComplete(ws, usable, today)
       const fitness = fitnessFrom(activities, today, records, lactate)
       // Ablauf für die Uhr bei älteren Plänen nachtragen (Plan ab heute neu berechnen, nur Abläufe übernehmen).
-      const fresh = hasColumn('steps') && needsSteps(ws, today) ? generateAll(ev, fitness, addDays(today, -1), () => crypto.randomUUID()) : []
+      const fresh = hasColumn('steps') && needsSteps(ws, today) ? generateAll(ev, fitness, addDays(today, -1), () => crypto.randomUUID(), planStarts(ws)) : []
       const filled = hasColumn('steps')
         ? ev
             .filter((e) => e.date >= today)
@@ -192,7 +195,7 @@ export function usePlan(
   async function replanAll(list: RaceEvent[]) {
     const today = localToday()
     const tomorrow = addDays(today, 1)
-    const plan = generateAll(list, fitnessFrom(activities ?? [], today, records, lactate), today, () => crypto.randomUUID())
+    const plan = generateAll(list, fitnessFrom(activities ?? [], today, records, lactate), today, () => crypto.randomUUID(), planStarts(workouts))
     for (const e of list.filter((x) => x.date >= tomorrow)) await planStore.replaceFrom(e.id, tomorrow, plan.filter((w) => w.event_id === e.id))
   }
 
@@ -230,6 +233,15 @@ export function usePlan(
     async replan() {
       await replanAll(events)
       await reload()
+    },
+    async retune(threshold) {
+      const today = localToday()
+      const changed = events.filter((e) => e.date > today).flatMap((e) => retunePaces(workouts, e, threshold, today))
+      if (changed.length) {
+        await planStore.updateWorkouts(changed)
+        apply(changed)
+      }
+      return changed.length
     },
     async setStatus(w, status) {
       if (status !== 'done' && w.activity_id != null) release(w.activity_id)
