@@ -6,14 +6,20 @@ import { latestGarminLt } from '../lactate'
 import { riegel } from '../prognosis'
 import type { Best } from '../records'
 import type { Activity, GarminLactate } from '../types'
+import { getState } from '../appState'
 import { addDays } from './dates'
 
 /**
- * DEINE EIGENE SCHWELLE in Sekunden pro km. Sie gilt statt der automatisch gemessenen.
- * Beispiele: 291 = 4:51/km, 295 = 4:55/km, 300 = 5:00/km, 310 = 5:10/km.
+ * DEINE EIGENE SCHWELLE in Sekunden pro km (Startwert). In der App unter Plan mit Plus und Minus änderbar;
+ * der Wert dort gilt vor diesem. Beispiele: 285 = 4:45/km, 290 = 4:50/km, 300 = 5:00/km.
  * null = die App misst selbst (Brustgurt, Garmin oder Bestzeit).
  */
-export const MEINE_SCHWELLE: number | null = 300
+export const MEINE_SCHWELLE: number | null = 290
+
+/** Die eigene Schwelle: in der App eingestellt, sonst der Startwert oben. */
+export function ownThreshold(): number | null {
+  return getState<number | null>('plan.threshold', null) ?? MEINE_SCHWELLE
+}
 
 /** So weit zurück zählen Bestzeiten (Tage). */
 export const BESTZEIT_TAGE = 365
@@ -44,7 +50,8 @@ export function thresholdFromBest(b: Pick<Best, 'time_s' | 'meters'>): number {
 }
 
 export function thresholdAnchor(activities: Activity[] | undefined, records: Best[] | undefined, lactate: GarminLactate[] | undefined, today: string): Anchor | null {
-  if (MEINE_SCHWELLE) return { pace: MEINE_SCHWELLE, source: 'eigene', date: today }
+  const own = ownThreshold()
+  if (own) return { pace: own, source: 'eigene', date: today }
   const found: Anchor[] = []
   const lt = personalLt(activities, today)
   if (lt && lt.n >= 3 && lt.speed && lt.date >= addDays(today, -60)) found.push({ pace: 1000 / lt.speed, source: 'brustgurt', date: lt.date })
